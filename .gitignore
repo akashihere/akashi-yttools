@@ -1,0 +1,13 @@
+# Downloaded media
+downloads/
+temp/
+
+# Binaries (distributed via GitHub Releases, not the repo)
+*.exe
+
+# Python
+__pycache__/
+*.pyc
+
+# Personal
+cookies.txt
