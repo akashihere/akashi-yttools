@@ -107,6 +107,18 @@ DENO_URL       = f"{_BASE}/deno.exe"
 FFMPEG_SHA_URL = f"{_BASE}/ffmpeg.exe.sha256"
 DENO_SHA_URL   = f"{_BASE}/deno.exe.sha256"
 
+# ============================================================
+#  COOKIES CONFIG
+#  YouTube frequently requires proof you're a logged-in human
+#  ("Sign in to confirm you're not a bot"). Set COOKIES_FROM_BROWSER
+#  to the browser you're logged into YouTube with, e.g. "chrome",
+#  "firefox", "edge", "brave", "opera", "vivaldi". Set to None to
+#  disable and rely on cookies.txt (if present) instead.
+#  NOTE: close that browser fully before running this script, or
+#  it may fail to read the cookie database while it's open.
+# ============================================================
+COOKIES_FROM_BROWSER = "chrome"
+
 
 def sanitize_filename(name: str, max_length: int = 200) -> str:
     """Remove illegal filename chars and trim length."""
@@ -142,10 +154,14 @@ def build_common_opts(outtmpl: str) -> dict:
         opts["ffmpeg_location"] = str(FFMPEG_EXE)
 
 
-    # cookies.txt from script dir (if present)
-    cookie_path = BASE_DIR / "cookies.txt"
-    if cookie_path.exists():
-        opts["cookiefile"] = str(cookie_path)
+    # Prefer live browser cookies (auto-refreshes, no manual export needed)
+    if COOKIES_FROM_BROWSER:
+        opts["cookiesfrombrowser"] = (COOKIES_FROM_BROWSER,)
+    else:
+        # Fallback: cookies.txt from script dir (if present)
+        cookie_path = BASE_DIR / "cookies.txt"
+        if cookie_path.exists():
+            opts["cookiefile"] = str(cookie_path)
 
     return opts
 
